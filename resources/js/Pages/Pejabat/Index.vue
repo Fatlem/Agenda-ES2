@@ -1,17 +1,17 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import Modal from '@/Components/Modal.vue';
-import { useCrudModal } from '@/Composables/useCrudModal';
 
 defineOptions({ layout: AppLayout });
 const props = defineProps({ pejabat: Array });
 
-const { open, editingId, form, buka, simpan, hapus } = useCrudModal((p) => ({
-    nama: p?.nama ?? '', jabatan: p?.jabatan ?? '', urutan: p?.urutan ?? 0, aktif: p ? !!p.aktif : true,
-}), 'pejabat');
+const hapus = (p) => {
+    if (confirm(`Hapus ${p.nama}? Semua agendanya ikut terhapus.`)) {
+        router.delete(route('pejabat.destroy', p.id), { preserveScroll: true });
+    }
+};
 
 // ---------- Filter ----------
 const cari = ref('');
@@ -65,7 +65,7 @@ const reset = () => { cari.value = ''; jabatan.value = ''; status.value = ''; };
                 </select>
             </div>
             <button class="link-btn" type="button" @click="reset">Reset</button>
-            <button class="btn push" type="button" @click="buka()"><Icon name="plus" :size="16" /> Pegawai Baru</button>
+            <Link class="btn push" :href="route('pejabat.create')"><Icon name="plus" :size="16" /> Pegawai Baru</Link>
         </div>
 
         <div class="list-wrap">
@@ -81,8 +81,8 @@ const reset = () => { cari.value = ''; jabatan.value = ''; status.value = ''; };
                         <td><span class="chip" :class="p.aktif ? 'chip-dalam' : 'chip-kosong'">{{ p.aktif ? 'Tampil' : 'Disembunyikan' }}</span></td>
                         <td>
                             <div class="aksi-row">
-                                <button class="btn btn-ghost btn-sm" type="button" @click="buka(p)"><Icon class="ic-edit" name="edit" :size="14" /> Ubah</button>
-                                <button class="btn btn-danger btn-sm" type="button" @click="hapus(p, `Hapus ${p.nama}? Semua agendanya ikut terhapus.`)"><Icon name="trash" :size="14" /> Hapus</button>
+                                <Link class="btn btn-ghost btn-sm" :href="route('pejabat.edit', p.id)"><Icon class="ic-edit" name="edit" :size="14" /> Ubah</Link>
+                                <button class="btn btn-danger btn-sm" type="button" @click="hapus(p)"><Icon name="trash" :size="14" /> Hapus</button>
                             </div>
                         </td>
                     </tr>
@@ -93,30 +93,4 @@ const reset = () => { cari.value = ''; jabatan.value = ''; status.value = ''; };
             </table>
         </div>
     </section>
-
-    <Modal v-if="open" @close="open = false">
-        <h2>{{ editingId ? 'Ubah pegawai' : 'Pegawai baru' }}</h2>
-        <form style="display:grid;gap:16px" @submit.prevent="simpan">
-            <div class="field">
-                <label for="nama">Nama</label>
-                <input id="nama" v-model="form.nama" class="input" required autofocus>
-                <p v-if="form.errors.nama" class="error-text">{{ form.errors.nama }}</p>
-            </div>
-            <div class="field">
-                <label for="jbt">Jabatan</label>
-                <input id="jbt" v-model="form.jabatan" class="input" required>
-                <p v-if="form.errors.jabatan" class="error-text">{{ form.errors.jabatan }}</p>
-            </div>
-            <div class="field">
-                <label for="urutan">Urutan tampil</label>
-                <input id="urutan" v-model="form.urutan" class="input" type="number" min="0" required>
-                <p v-if="form.errors.urutan" class="error-text">{{ form.errors.urutan }}</p>
-            </div>
-            <label class="check"><input v-model="form.aktif" type="checkbox"> Tampilkan di daftar agenda</label>
-            <div class="modal-actions">
-                <button class="btn btn-ghost" type="button" @click="open = false">Batal</button>
-                <button class="btn" type="submit" :disabled="form.processing">Simpan pegawai</button>
-            </div>
-        </form>
-    </Modal>
 </template>

@@ -80,7 +80,7 @@ class AgendaController extends Controller
         });
 
         return redirect()->route('agenda.index', ['tanggal' => $data['tanggal']])
-            ->with('success', count($ids) > 1 ? 'Agenda disimpan untuk '.count($ids).' pegawai.' : 'Agenda disimpan.');
+            ->with('success', count($ids) > 1 ? 'Agenda berhasil disimpan untuk '.count($ids).' pegawai.' : 'Agenda berhasil disimpan.');
     }
 
     public function update(Request $request, Agenda $agenda): RedirectResponse
@@ -90,7 +90,7 @@ class AgendaController extends Controller
         $this->authorizeFor($request, (int) $data['pejabat_id']);
         $agenda->update($data);
 
-        return redirect()->route('agenda.index', ['tanggal' => $data['tanggal']])->with('success', 'Agenda diperbarui.');
+        return redirect()->route('agenda.index', ['tanggal' => $data['tanggal']])->with('success', 'Agenda berhasil diperbarui.');
     }
 
     public function destroy(Request $request, Agenda $agenda): RedirectResponse
@@ -98,7 +98,7 @@ class AgendaController extends Controller
         $this->authorizeFor($request, $agenda->pejabat_id);
         $agenda->delete();
 
-        return back()->with('success', 'Agenda dihapus.');
+        return back()->with('success', "Agenda \"{$agenda->kegiatan}\" berhasil dihapus.");
     }
 
     /** Aturan isian yang sama untuk tambah dan ubah. Lokasi wajib bila kegiatan di luar kantor. */

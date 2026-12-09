@@ -19,8 +19,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('can:admin')->group(function () {
-        Route::resource('pejabat', PejabatController::class)->only(['index', 'store', 'update', 'destroy']);
-        Route::resource('pengguna', UserController::class)->only(['index', 'store', 'update', 'destroy'])
+        Route::resource('pejabat', PejabatController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+        Route::resource('pengguna', UserController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->parameters(['pengguna' => 'user']);
     });
 });

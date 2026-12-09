@@ -11,13 +11,13 @@ const roleLabel = computed(() => ({ admin: 'Admin', sekretaris: 'Sekretaris', pi
 const sections = computed(() => [
     {
         key: 'jadwal', title: 'Jadwal',
-        items: [{ label: 'Agenda', title: 'Daftar Agenda Harian', path: 'agenda', icon: 'calendar' }],
+        items: [{ label: 'Agenda', path: 'agenda', icon: 'calendar', titles: { index: 'Daftar Agenda Harian', create: 'Buat Agenda Baru', edit: 'Ubah Agenda' } }],
     },
     {
         key: 'master', title: 'Master data', show: user.value.role === 'admin',
         items: [
-            { label: 'Pegawai', title: 'Daftar Pegawai', path: 'pejabat', icon: 'pegawai' },
-            { label: 'User Manajemen', title: 'Daftar User', path: 'pengguna', icon: 'shield' },
+            { label: 'Pegawai', path: 'pejabat', icon: 'pegawai', titles: { index: 'Daftar Pegawai', create: 'Tambah Pegawai', edit: 'Edit Pegawai' } },
+            { label: 'User Manajemen', path: 'pengguna', icon: 'shield', titles: { index: 'Daftar User Manajemen', create: 'Tambah User Baru', edit: 'Edit Data User' } },
         ],
     },
 ].filter((s) => s.show !== false));
@@ -26,9 +26,9 @@ const sections = computed(() => [
 const current = computed(() => page.url.split('?')[0].split('/')[1]);
 const judul = computed(() => {
     const path = page.url.split('?')[0];
-    if (path.endsWith('/create')) return 'Buat Agenda Baru';
-    if (path.endsWith('/edit')) return 'Ubah Agenda';
-    return sections.value.flatMap((s) => s.items).find((i) => i.path === current.value)?.title;
+    const halaman = path.endsWith('/create') ? 'create' : path.endsWith('/edit') ? 'edit' : 'index';
+    const item = sections.value.flatMap((s) => s.items).find((i) => i.path === current.value);
+    return item?.titles[halaman];
 });
 
 const closed = reactive({});
@@ -56,13 +56,14 @@ const pasang = async () => {
     installEvent.value = null;
 };
 
-const toast = ref('');
+// Notifikasi hasil tambah, ubah, dan hapus. Setiap pesan dari server membawa id unik.
+const toast = ref(null);
 let toastTimer;
-watch(() => page.props.flash, (message) => {
-    if (!message) return;
-    toast.value = message;
+watch(() => page.props.flash?.id, () => {
+    if (!page.props.flash) return;
+    toast.value = page.props.flash;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.value = ''; }, 3000);
+    toastTimer = setTimeout(() => { toast.value = null; }, 4000);
 }, { immediate: true });
 
 const logout = () => router.post(route('logout'));
@@ -115,8 +116,7 @@ const logout = () => router.post(route('logout'));
                     <Icon name="menu" />
                 </button>
                 <div class="brand">
-                    <img class="brand-mark" src="/icons/icon-192.png" alt="">
-                    <span class="brand-text">Agenda Pimpinan</span>
+                    <img class="brand-mark" src="/images/logoheader.png" alt="Logo">
                 </div>
                 <button v-if="installEvent" class="pill-btn" type="button" @click="pasang">
                     <Icon name="install" :size="14" /> Pasang
@@ -128,6 +128,15 @@ const logout = () => router.post(route('logout'));
             </main>
         </div>
 
-        <div v-if="toast" class="toast" role="status">{{ toast }}</div>
+        <Transition name="toast">
+            <div v-if="toast" class="toast" :class="`toast-${toast.type}`" role="status" aria-live="polite">
+                <span class="toast-icon"><Icon :name="toast.type === 'error' ? 'alert' : 'check'" :size="16" /></span>
+                <div class="toast-body">
+                    <strong>{{ toast.type === 'error' ? 'Gagal' : 'Berhasil' }}</strong>
+                    <p>{{ toast.message }}</p>
+                </div>
+                <button class="toast-close" type="button" aria-label="Tutup notifikasi" @click="toast = null"><Icon name="close" :size="14" /></button>
+            </div>
+        </Transition>
     </div>
 </template>

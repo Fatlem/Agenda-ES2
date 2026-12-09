@@ -17,25 +17,38 @@ class PejabatController extends Controller
         ]);
     }
 
+    public function create(): Response
+    {
+        return Inertia::render('Pejabat/Form', [
+            'pejabat' => null,
+            'urutanBerikutnya' => (Pejabat::max('urutan') ?? 0) + 1,
+        ]);
+    }
+
+    public function edit(Pejabat $pejabat): Response
+    {
+        return Inertia::render('Pejabat/Form', ['pejabat' => $pejabat, 'urutanBerikutnya' => $pejabat->urutan]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
-        Pejabat::create($this->validated($request));
+        $pejabat = Pejabat::create($this->validated($request));
 
-        return back()->with('success', 'Pejabat ditambahkan.');
+        return to_route('pejabat.index')->with('success', "Pegawai {$pejabat->nama} berhasil ditambahkan.");
     }
 
     public function update(Request $request, Pejabat $pejabat): RedirectResponse
     {
         $pejabat->update($this->validated($request));
 
-        return back()->with('success', 'Pejabat diperbarui.');
+        return to_route('pejabat.index')->with('success', "Data {$pejabat->nama} berhasil diperbarui.");
     }
 
     public function destroy(Pejabat $pejabat): RedirectResponse
     {
         $pejabat->delete();
 
-        return back()->with('success', 'Pejabat dihapus beserta agendanya.');
+        return back()->with('success', "Pegawai {$pejabat->nama} berhasil dihapus beserta agendanya.");
     }
 
     private function validated(Request $request): array

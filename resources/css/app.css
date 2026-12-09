@@ -45,7 +45,7 @@ h1, h2, h3, p { margin: 0; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 40px; padding: 0 16px;
   font: inherit; font-weight: 600; font-size: 14px;
-  border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+  border: 1px solid transparent; border-radius: 8px; cursor: pointer; text-decoration: none;
   background: var(--primary); color: #fff;
   transition: background-color .15s;
 }
@@ -224,14 +224,18 @@ h1, h2, h3, p { margin: 0; }
 .aksi-stack { display: grid; gap: 6px; }
 .empty-row { padding: 28px 16px; text-align: center; color: var(--muted); }
 
-/* ---------- Modal ---------- */
-.modal-wrap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(10, 30, 32, .5); }
-.modal { width: 100%; max-width: 480px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--surface); border-radius: 12px; padding: 24px; display: grid; gap: 16px; }
-.modal h2 { font-size: 18px; font-weight: 800; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-
-.toast { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 70; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; }
-.brand-mark { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+.toast { position: fixed; top: calc(76px + env(safe-area-inset-top)); right: 24px; z-index: 70; width: min(380px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 12px; box-shadow: 0 10px 30px rgba(17, 24, 39, .14); }
+.toast-error { border-left-color: var(--danger); }
+.toast-icon { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--ok-tint); color: var(--ok); }
+.toast-error .toast-icon { background: #FBE4E2; color: var(--danger); }
+.toast-body { flex: 1; min-width: 0; }
+.toast-body strong { display: block; font-size: 14px; }
+.toast-body p { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.toast-close { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.toast-close:hover { background: #F1F3F6; }
+.toast-enter-active, .toast-leave-active { transition: opacity .2s, transform .2s; }
+.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(-8px); }
+.brand-mark { height: 40px; width: auto; object-fit: contain; flex: none; }
 
 /* ---------- Halaman form agenda ---------- */
 .form-grid { display: grid; grid-template-columns: minmax(280px, 5fr) 8fr; gap: 24px; align-items: start; }
@@ -289,3 +293,57 @@ h1, h2, h3, p { margin: 0; }
 .role-admin { background: #F5EEFE; color: #7C3AED; border-color: #E3D2FB; }
 .role-sekretaris { background: #FEF6E4; color: #B45309; border-color: #F6DFA6; }
 .role-pimpinan { background: #E9F8EF; color: var(--ok); border-color: #BDE8CE; }
+
+/* ---------- Form user ---------- */
+.page-lead { color: var(--muted); margin-bottom: 20px; }
+.card.roomy { padding: 32px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+.req { color: #E11D48; }
+.hint { color: var(--muted); font-size: 12px; }
+.section-title { font-size: 16px; font-weight: 700; }
+.divider { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.role-card { display: grid; gap: 10px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
+.role-card:has(input:checked) { padding: 15px; border: 2px solid var(--primary); background: #F8FAFF; }
+.role-card:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.role-card:has(input:disabled) { cursor: not-allowed; opacity: .7; }
+.role-top { display: flex; align-items: center; gap: 10px; }
+.role-top strong { flex: 1; }
+.role-top input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.role-desc { color: var(--muted); font-size: 13px; }
+.perm { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.perm li { display: flex; align-items: flex-start; gap: 8px; }
+.perm .yes { color: var(--ok); }
+.perm .no, .perm li.off { color: #9CA3AF; }
+.form-actions.end { justify-content: flex-end; gap: 16px; padding-top: 24px; margin-top: 28px; border-top: 1px solid var(--line); }
+
+@media (max-width: 900px) {
+  .grid-2, .role-grid { grid-template-columns: 1fr; }
+  .card.roomy { padding: 20px; }
+}
+
+/* ---------- Form pegawai (banner, bagian, catatan) ---------- */
+.crumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--muted); font-size: 14px; }
+.crumbs a { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.crumbs a:hover { color: var(--primary); }
+.crumbs strong { color: var(--ink); font-weight: 600; }
+.card.flush { padding: 0; overflow: hidden; }
+.banner { display: flex; align-items: center; gap: 16px; padding: 24px 32px; color: #fff; background: var(--gradient); }
+.banner.edit { background: linear-gradient(90deg, #F59E0B, #EA6A2A); }
+.banner-icon { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 14px; background: rgba(255, 255, 255, .2); font-size: 20px; font-weight: 700; }
+.banner h2 { font-size: 20px; font-weight: 700; }
+.banner p { font-size: 14px; opacity: .92; }
+.form-body { padding: 32px; }
+.form-section { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.section-icon { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; background: #EAF2FD; color: var(--link); }
+.info-box { display: flex; gap: 8px; align-items: flex-start; margin-top: 20px; padding: 12px 14px; border: 1px solid #EEF0F4; border-radius: 10px; background: #F8F9FC; color: var(--muted); font-size: 12px; }
+.info-box b { color: var(--ink); font-weight: 600; }
+.info-box svg { flex: none; margin-top: 1px; }
+.form-actions.ruled { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+.btn-amber { background: #E8790E; }
+.btn-amber:hover { background: #C9650A; }
+.foot-note { margin-top: 20px; text-align: center; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 900px) {
+  .banner, .form-body { padding: 20px; }
+}
