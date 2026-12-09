@@ -6,7 +6,7 @@
         <title inertia>{{ config('app.name', 'Agenda Pimpinan') }}</title>
 
         <link rel="manifest" href="/manifest.webmanifest">
-        <meta name="theme-color" content="#0F5257">
+        <meta name="theme-color" content="#2150D6">
         <link rel="icon" href="/icons/icon-192.png" type="image/png">
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
         <meta name="apple-mobile-web-app-capable" content="yes">

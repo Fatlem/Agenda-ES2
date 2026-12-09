@@ -15,7 +15,7 @@ class UserController extends Controller
     public function index(): Response
     {
         return Inertia::render('Pengguna/Index', [
-            'users' => User::with('pejabat:id,nama')->orderBy('name')->get(['id', 'name', 'email', 'role', 'pejabat_id']),
+            'users' => User::with('pejabat:id,nama')->orderBy('name')->get(['id', 'name', 'email', 'role', 'pejabat_id', 'created_at']),
             'pejabat' => Pejabat::orderBy('urutan')->get(['id', 'nama']),
         ]);
     }

@@ -17,7 +17,7 @@ createInertiaApp({
             .use(ZiggyVue)
             .mount(el);
     },
-    progress: { color: '#0F5257' },
+    progress: { color: '#2150D6' },
 });
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
