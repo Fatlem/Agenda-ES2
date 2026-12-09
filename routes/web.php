@@ -1,0 +1,26 @@
+<?php
+
+use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\PejabatController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/agenda');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
+
+    Route::middleware('can:manage-agenda')->group(function () {
+        Route::post('/agenda', [AgendaController::class, 'store'])->name('agenda.store');
+        Route::put('/agenda/{agenda}', [AgendaController::class, 'update'])->name('agenda.update');
+        Route::delete('/agenda/{agenda}', [AgendaController::class, 'destroy'])->name('agenda.destroy');
+    });
+
+    Route::middleware('can:admin')->group(function () {
+        Route::resource('pejabat', PejabatController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('pengguna', UserController::class)->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['pengguna' => 'user']);
+    });
+});
+
+require __DIR__.'/auth.php';
